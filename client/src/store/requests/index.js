@@ -10,11 +10,7 @@
     @author McKilla Gorilla
 */
 
-import axios from 'axios'
-axios.defaults.withCredentials = true;
-const api = axios.create({
-    baseURL: 'http://localhost:4000/store',
-})
+const BASE_URL = "http://localhost:4000/store";
 
 // THESE ARE ALL THE REQUESTS WE`LL BE MAKING, ALL REQUESTS HAVE A
 // REQUEST METHOD (like get) AND PATH (like /top5list). SOME ALSO
@@ -22,30 +18,67 @@ const api = axios.create({
 // WORK, AND SOME REQUIRE DATA, WHICH WE WE WILL FORMAT HERE, FOR WHEN
 // WE NEED TO PUT THINGS INTO THE DATABASE OR IF WE HAVE SOME
 // CUSTOM FILTERS FOR QUERIES
+
+async function fetchRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    credentials: "include", // This is equivalent to axios.defaults.withCredentials = true
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  const data = await response.json();
+
+  // Return data in a format similar to Axios response
+  return {
+    status: response.status,
+    data: data,
+  };
+}
+
 export const createPlaylist = (newListName, newSongs, userEmail) => {
-    return api.post(`/playlist/`, {
-        // SPECIFY THE PAYLOAD
-        name: newListName,
-        songs: newSongs,
-        ownerEmail: userEmail
-    })
-}
-export const deletePlaylistById = (id) => api.delete(`/playlist/${id}`)
-export const getPlaylistById = (id) => api.get(`/playlist/${id}`)
-export const getPlaylistPairs = () => api.get(`/playlistpairs/`)
+  return fetchRequest(`${BASE_URL}/playlist/`, {
+    method: "POST",
+    body: JSON.stringify({
+      name: newListName,
+      songs: newSongs,
+      ownerEmail: userEmail,
+    }),
+  });
+};
+export const deletePlaylistById = (id) => {
+  return fetchRequest(`${BASE_URL}/playlist/${id}`, {
+    method: "DELETE",
+  });
+};
+
+export const getPlaylistById = (id) => {
+  return fetchRequest(`${BASE_URL}/playlist/${id}`, {
+    method: "GET",
+  });
+};
+export const getPlaylistPairs = () => {
+  return fetchRequest(`${BASE_URL}/playlistpairs/`, {
+    method: "GET",
+  });
+};
 export const updatePlaylistById = (id, playlist) => {
-    return api.put(`/playlist/${id}`, {
-        // SPECIFY THE PAYLOAD
-        playlist : playlist
-    })
-}
+  return fetchRequest(`${BASE_URL}/playlist/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({
+      playlist: playlist,
+    }),
+  });
+};
 
 const apis = {
-    createPlaylist,
-    deletePlaylistById,
-    getPlaylistById,
-    getPlaylistPairs,
-    updatePlaylistById
-}
+  createPlaylist,
+  deletePlaylistById,
+  getPlaylistById,
+  getPlaylistPairs,
+  updatePlaylistById,
+};
 
-export default apis
+export default apis;

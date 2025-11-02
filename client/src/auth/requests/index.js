@@ -10,11 +10,7 @@
     @author McKilla Gorilla
 */
 
-import axios from 'axios'
-axios.defaults.withCredentials = true;
-const api = axios.create({
-    baseURL: 'http://localhost:4000/auth',
-})
+const BASE_URL = "http://localhost:4000/auth";
 
 // THESE ARE ALL THE REQUESTS WE`LL BE MAKING, ALL REQUESTS HAVE A
 // REQUEST METHOD (like get) AND PATH (like /register). SOME ALSO
@@ -23,28 +19,70 @@ const api = axios.create({
 // WE NEED TO PUT THINGS INTO THE DATABASE OR IF WE HAVE SOME
 // CUSTOM FILTERS FOR QUERIES
 
-export const getLoggedIn = () => api.get(`/loggedIn/`);
-export const loginUser = (email, password) => {
-    return api.post(`/login/`, {
-        email : email,
-        password : password
-    })
-}
-export const logoutUser = () => api.get(`/logout/`)
-export const registerUser = (firstName, lastName, email, password, passwordVerify) => {
-    return api.post(`/register/`, {
-        firstName : firstName,
-        lastName : lastName,
-        email : email,
-        password : password,
-        passwordVerify : passwordVerify
-    })
-}
-const apis = {
-    getLoggedIn,
-    registerUser,
-    loginUser,
-    logoutUser
+async function fetchRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    credentials: "include", // This is equivalent to axios.defaults.withCredentials = true
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  const data = await response.json();
+
+  // Return data in a format similar to Axios response
+  return {
+    status: response.status,
+    data: data,
+  };
 }
 
-export default apis
+export const getLoggedIn = () => {
+  return fetchRequest(`${BASE_URL}/loggedIn/`, {
+    method: "GET",
+  });
+};
+
+export const loginUser = (email, password) => {
+  return fetchRequest(`${BASE_URL}/login/`, {
+    method: "POST",
+    body: JSON.stringify({
+      email: email,
+      password: password,
+    }),
+  });
+};
+
+export const logoutUser = () => {
+  return fetchRequest(`${BASE_URL}/logout/`, {
+    method: "GET",
+  });
+};
+
+export const registerUser = (
+  firstName,
+  lastName,
+  email,
+  password,
+  passwordVerify
+) => {
+  return fetchRequest(`${BASE_URL}/register/`, {
+    method: "POST",
+    body: JSON.stringify({
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      password: password,
+      passwordVerify: passwordVerify,
+    }),
+  });
+};
+const apis = {
+  getLoggedIn,
+  registerUser,
+  loginUser,
+  logoutUser,
+};
+
+export default apis;
