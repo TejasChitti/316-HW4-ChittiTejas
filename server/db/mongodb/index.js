@@ -139,7 +139,7 @@ class MongoDBManager extends DatabaseManager {
     await model.deleteMany({});
   }
 
-  async bulkInsert(collectionName, data) {
+  async insertMany(collectionName, data) {
     const model = collectionName === "users" ? this.User : this.Playlist;
     for (let i = 0; i < data.length; i++) {
       const doc = new model(data[i]);

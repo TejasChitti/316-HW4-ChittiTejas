@@ -168,7 +168,7 @@ class PostgreSQLManager extends DatabaseManager {
     await model.destroy({ where: {}, truncate: true, cascade: true });
   }
 
-  async bulkInsert(collectionName, data) {
+  async insertMany(collectionName, data) {
     const model = collectionName === "users" ? this.User : this.Playlist;
     for (let i = 0; i < data.length; i++) {
       await model.create(data[i]);

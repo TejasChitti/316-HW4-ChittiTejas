@@ -30,12 +30,12 @@ class DatabaseManager {
     throw new Error("Method 'findUserById()' must be implemented");
   }
 
-  async addPlaylistToUser(userId, playlistId) {
-    throw new Error("Method 'addPlaylistToUser()' must be implemented");
-  }
-
   async createPlaylist(playlistData) {
     throw new Error("Method 'createPlaylist()' must be implemented");
+  }
+
+  async addPlaylistToUser(userId, playlistId) {
+    throw new Error("Method 'addPlaylistToUser()' must be implemented");
   }
 
   async findPlaylistById(playlistId) {
@@ -62,8 +62,8 @@ class DatabaseManager {
     throw new Error("Method 'clearCollection()' must be implemented");
   }
 
-  async bulkInsert(collectionName, data) {
-    throw new Error("Method 'bulkInsert()' must be implemented");
+  async insertMany(collectionName, data) {
+    throw new Error("Method 'insertMany()' must be implemented");
   }
 }
 
@@ -86,7 +86,7 @@ if (DB_TYPE === "mongodb") {
   );
 }
 
-dbManager.connect().catch((err) => {
+const connection = dbManager.connect().catch((err) => {
   console.error("Database connection error:", err.message);
 });
 
@@ -100,3 +100,4 @@ const db = {
 
 module.exports = db;
 module.exports.dbManager = dbManager;
+module.exports.connection = connection;
