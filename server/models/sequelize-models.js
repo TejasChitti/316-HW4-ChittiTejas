@@ -2,7 +2,6 @@ const { Sequelize, DataTypes } = require("sequelize");
 const dotenv = require("dotenv");
 dotenv.config();
 
-// Initialize Sequelize
 const sequelize = new Sequelize(
   process.env.POSTGRES_DB,
   process.env.POSTGRES_USER,
@@ -15,14 +14,22 @@ const sequelize = new Sequelize(
   }
 );
 
-// Define User Model
+function generateObjectId() {
+  return (
+    new Date().getTime().toString(16) +
+    Math.random().toString(16).substring(2, 10) +
+    Math.random().toString(16).substring(2, 10)
+  );
+}
+
 const User = sequelize.define(
   "User",
   {
     _id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.STRING,
       primaryKey: true,
+      allowNull: false,
+      defaultValue: () => generateObjectId(),
     },
     firstName: {
       type: DataTypes.STRING,
@@ -48,14 +55,14 @@ const User = sequelize.define(
   }
 );
 
-// Define Playlist Model
 const Playlist = sequelize.define(
   "Playlist",
   {
     _id: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.STRING,
       primaryKey: true,
+      allowNull: false,
+      defaultValue: () => generateObjectId(),
     },
     name: {
       type: DataTypes.STRING,
@@ -77,7 +84,6 @@ const Playlist = sequelize.define(
   }
 );
 
-// Define Associations
 User.hasMany(Playlist, {
   foreignKey: "userId",
   as: "playlists",
@@ -87,19 +93,8 @@ Playlist.belongsTo(User, {
   foreignKey: "userId",
 });
 
-// Sync models with database
-const syncDatabase = async () => {
-  try {
-    await sequelize.sync({ alter: true });
-    console.log("Database synchronized");
-  } catch (error) {
-    console.error("Error synchronizing database:", error);
-  }
-};
-
 module.exports = {
   sequelize,
   User,
   Playlist,
-  syncDatabase,
 };
